@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Translation Memory</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f6fa;
+            color: #252a34;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 80px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .description {
+            color: #697386;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd0da;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .upload-area p {
+            color: #697386;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background-color: #344bdb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #283bb5;
+        }
+
+        button:disabled {
+            background-color: #aab1c5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 40px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 24px;
+        }
+
+        .results h2 {
+            font-size: 20px;
+        }
+
+        .results-placeholder {
+            color: #9299a6;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Translation Memory</h1>
+
+    <p class="description">
+        Upload a source document to find semantically similar
+        translations in your document archive.
+    </p>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          th:action="@{/search}">
+
+        <div class="upload-area">
+            <h3>Upload your document</h3>
+            <p>Select a DOCX file to search for similar translations.</p>
+
+            <input type="file"
+                   id="document"
+                   name="file"
+                   accept=".docx"
+                   required>
+        </div>
+
+        <button type="submit">
+            Find similar translations
+        </button>
+
+    </form>
+
+    <div class="results">
+        <h2>Search results</h2>
+
+        <div th:if="${documents != null and !documents.isEmpty()}">
+            <div th:each="document : ${documents}">
+                <h3 th:text="${document.documentName}"></h3>
+                <p th:text="${document.language}"></p>
+            </div>
+        </div>
+
+        <p th:if="${documents != null and documents.isEmpty()}">
+            No matching documents found.
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>

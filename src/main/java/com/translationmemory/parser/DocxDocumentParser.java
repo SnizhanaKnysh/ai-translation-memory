@@ -17,18 +17,29 @@ public class DocxDocumentParser implements DocumentParser{
     @Override
     public String parse(Path path) throws IOException {
         log.info("Parsing docx file: {}", path);
-        StringBuilder sb = new StringBuilder();
-
         try (InputStream inputStream = Files.newInputStream(path);
-             XWPFDocument document = new XWPFDocument(inputStream)
         ) {
+            return extractText(inputStream);
+        }
+    }
 
+    @Override
+    public String parse(InputStream inputStream) throws IOException {
+        try(InputStream is = inputStream) {
+            return extractText(is);
+        }
+    }
+
+    private String extractText(InputStream inputStream) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        try(XWPFDocument document = new XWPFDocument(inputStream))
+        {
             List<XWPFParagraph> paragraphs = document.getParagraphs();
             for (XWPFParagraph paragraph : paragraphs) {
                 sb.append(paragraph.getText()).append("\n");
             }
         }
-        log.info("Parsing docx file: {} finished. Extracted {} characters", path, sb.length());
+        log.info("Parsing docx file finished. Extracted {} characters", sb.length());
 
         return sb.toString();
     }

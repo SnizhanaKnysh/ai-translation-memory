@@ -46,15 +46,23 @@ public class DocumentService {
         if (!actualLanguage.equals(expectedLanguage)) {
             throw new IllegalArgumentException("Document language is not equal to expected language");
         } else {
+
+            if(checkDuplicates(fileName, actualLanguage.toString())) {
+                log.warn("Document already exists. Skipping: {}", fileName);
+                return;
+            }
             log.info("Generating embedding");
             float[] embedding = embeddingService.getEmbedding(parsedDoc);
             log.info("Embedding generated. Size: {}", embedding.length);
             Document document = shapeDocument(filePath, fileName, actualLanguage, embedding);
-
             documentRepository.save(document);
             log.info("Document saved to database");
+
         }
 
+    }
+    private boolean checkDuplicates(String documentName, String language) {
+        return documentRepository.existsByDocumentNameAndLanguage(documentName, language);
     }
 
     private Document shapeDocument(String filePath, String fileName, Language language, float[] embedding) {
