@@ -50,7 +50,15 @@ public class SearchService {
                 file.getOriginalFilename(), embedding.length);
         String vectorString = Arrays.toString(embedding);
 
-        return documentRepository.findSimilarDocuments(vectorString, targetLanguage.name());
+
+
+        List<Object[]> results = documentRepository.findSimilarDocumentsWithDistance(
+                vectorString, targetLanguage.name());
+
+        results.forEach(row ->
+                log.info("Document: {}, cosine distance: {}", row[0], row[1]));
+
+        return documentRepository.findSimilarDocuments(vectorString, targetLanguage.name(), 0.35);
     }
 
     private Language getTargetLanguage(Language incomingLanguage) {
